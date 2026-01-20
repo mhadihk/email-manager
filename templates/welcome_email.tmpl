@@ -1,0 +1,39 @@
+Subject: Welcome to {{.CompanyName}}!
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome</title>
+</head>
+<body>
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h1>Welcome to {{.CompanyName}}!</h1>
+        
+        <p>Hi {{.UserName}},</p>
+        
+        {{if .ContentDescription}}
+        <p>{{.ContentDescription}}</p>
+        {{end}}
+        
+        <p>Your account has been created successfully.</p>
+        
+        {{if .LinkedInPageURL}}
+        <p>
+            <a href="{{.LinkedInPageURL}}">Follow us on LinkedIn</a>
+        </p>
+        {{end}}
+        
+        {{if .OtherLinks}}
+        <div>
+            {{range $key, $value := .OtherLinks}}
+            <a href="{{$value}}">{{$key}}</a> |
+            {{end}}
+        </div>
+        {{end}}
+        
+        <p>Best regards,<br>{{.CompanyName}}</p>
+    </div>
+</body>
+</html>
+

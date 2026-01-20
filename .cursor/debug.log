@@ -1,0 +1,5 @@
+{"data":{"hasEmailService":true,"port":50051},"hypothesisId":"A","location":"server.go:NewServer","message":"Creating gRPC server","runId":"run1","sessionId":"debug-session","timestamp":1768912940480}
+{"data":{"hasGrpcServer":true,"port":50051},"hypothesisId":"C","location":"server.go:Start","message":"Before service registration","runId":"run1","sessionId":"debug-session","timestamp":1768912940480}
+{"data":{"serviceRegistered":true},"hypothesisId":"C","location":"server.go:Start","message":"After email service registration, before reflection","runId":"run1","sessionId":"debug-session","timestamp":1768912940480}
+{"data":{"reflectionRegistered":true},"hypothesisId":"A","location":"server.go:Start","message":"After reflection registration","runId":"run1","sessionId":"debug-session","timestamp":1768912940480}
+{"data":{"address":"[::]:50051"},"hypothesisId":"D","location":"server.go:Start","message":"Before server.Serve()","runId":"run1","sessionId":"debug-session","timestamp":1768912940480}

@@ -1,0 +1,171 @@
+syntax = "proto3";
+
+package email;
+
+option go_package = "email-manager/proto/email";
+
+// EmailService provides email sending and configuration management
+service EmailService {
+  // Email Sending
+  rpc SendEmail(SendEmailRequest) returns (SendEmailResponse);
+  rpc SendBulkEmail(SendBulkEmailRequest) returns (SendBulkEmailResponse);
+  rpc SendTemplatedEmail(SendTemplatedEmailRequest) returns (SendTemplatedEmailResponse);
+  
+  // SMTP Configuration Management
+  rpc GetSMTPConfig(GetSMTPConfigRequest) returns (GetSMTPConfigResponse);
+  rpc UpdateSMTPConfig(UpdateSMTPConfigRequest) returns (UpdateSMTPConfigResponse);
+  rpc DeleteSMTPConfig(DeleteSMTPConfigRequest) returns (DeleteSMTPConfigResponse);
+  
+  // Template Customization Management
+  rpc GetTemplateCustomizations(GetTemplateCustomizationsRequest) returns (GetTemplateCustomizationsResponse);
+  rpc UpdateTemplateCustomizations(UpdateTemplateCustomizationsRequest) returns (UpdateTemplateCustomizationsResponse);
+  rpc DeleteTemplateCustomizations(DeleteTemplateCustomizationsRequest) returns (DeleteTemplateCustomizationsResponse);
+}
+
+
+message EmailAddress {
+  string email = 1;
+  string name = 2; // optional
+}
+
+message Attachment {
+  string filename = 1;
+  bytes content = 2;
+  string content_type = 3;
+}
+
+// Email Sending Requests/Responses
+message SendEmailRequest {
+  string company_id = 1;
+  EmailAddress from = 2;
+  repeated EmailAddress to = 3;
+  repeated EmailAddress cc = 4;
+  repeated EmailAddress bcc = 5;
+  string subject = 6;
+  string body_html = 7;
+  string body_text = 8;
+  repeated Attachment attachments = 9;
+}
+
+message SendEmailResponse {
+  bool success = 1;
+  string message_id = 2;
+  string error = 3;
+}
+
+message SendBulkEmailRequest {
+  string company_id = 1;
+  EmailAddress from = 2;
+  repeated EmailAddress to = 3;
+  repeated EmailAddress cc = 4;
+  repeated EmailAddress bcc = 5;
+  string subject = 6;
+  string body_html = 7;
+  string body_text = 8;
+  repeated Attachment attachments = 9;
+}
+
+message BulkEmailResult {
+  string email = 1;
+  bool success = 2;
+  string message_id = 3;
+  string error = 4;
+}
+
+message SendBulkEmailResponse {
+  int32 total = 1;
+  int32 successful = 2;
+  int32 failed = 3;
+  repeated BulkEmailResult results = 4;
+}
+
+message SendTemplatedEmailRequest {
+  string company_id = 1;
+  string template_name = 2;
+  repeated EmailAddress to = 3;
+  repeated EmailAddress cc = 4;
+  repeated EmailAddress bcc = 5;
+  map<string, string> template_data = 6; // Template dynamic data
+}
+
+message SendTemplatedEmailResponse {
+  bool success = 1;
+  string message_id = 2;
+  string error = 3;
+}
+
+// SMTP Configuration Messages
+message SMTPConfig {
+  string server_address = 1;
+  int32 port = 2;
+  string encryption_method = 3; // 'none', 'starttls', 'ssl_tls'
+  string from_address = 4;
+  string username = 5;
+  string password = 6;
+}
+
+message GetSMTPConfigRequest {
+  string company_id = 1;
+}
+
+message GetSMTPConfigResponse {
+  SMTPConfig config = 1;
+  bool exists = 2;
+}
+
+message UpdateSMTPConfigRequest {
+  string company_id = 1;
+  SMTPConfig config = 2;
+}
+
+message UpdateSMTPConfigResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message DeleteSMTPConfigRequest {
+  string company_id = 1;
+}
+
+message DeleteSMTPConfigResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+// Template Customization Messages
+message TemplateCustomizations {
+  string content_description = 1;
+  string linkedin_page_url = 2;
+  bool linkedin_enabled = 3;
+  map<string, string> other_links = 4; // JSONB as map
+}
+
+message GetTemplateCustomizationsRequest {
+  string company_id = 1;
+}
+
+message GetTemplateCustomizationsResponse {
+  TemplateCustomizations customizations = 1;
+  bool exists = 2;
+}
+
+message UpdateTemplateCustomizationsRequest {
+  string company_id = 1;
+  TemplateCustomizations customizations = 2;
+}
+
+message UpdateTemplateCustomizationsResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message DeleteTemplateCustomizationsRequest {
+  string company_id = 1;
+}
+
+message DeleteTemplateCustomizationsResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+
