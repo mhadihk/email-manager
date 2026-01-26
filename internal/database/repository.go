@@ -1,8 +1,8 @@
 package database
 
 import (
-	"github.com/google/uuid"
 	"email-manager/internal/database/models"
+	"github.com/google/uuid"
 )
 
 // Repository defines the interface for database operations
@@ -19,5 +19,3 @@ type Repository interface {
 	UpdateTemplateCustomizations(companyID uuid.UUID, customizations *models.TemplateCustomizations) error
 	DeleteTemplateCustomizations(companyID uuid.UUID) error
 }
-
-

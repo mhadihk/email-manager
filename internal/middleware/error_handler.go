@@ -20,15 +20,15 @@ func ErrorInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
 		resp, err := handler(ctx, req)
-		
+
 		if err != nil {
 			// Extract request ID and company ID for logging
 			requestID := getRequestIDFromContext(ctx)
 			companyID := extractCompanyID(req)
-			
+
 			// Convert error to appropriate gRPC status
 			grpcStatus := convertToGRPCStatus(err)
-			
+
 			// Log the error with context
 			logger.Error("Request error",
 				"method", info.FullMethod,
@@ -37,10 +37,10 @@ func ErrorInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 				"error", err.Error(),
 				"grpc_code", grpcStatus.Code().String(),
 			)
-			
+
 			return resp, grpcStatus.Err()
 		}
-		
+
 		return resp, nil
 	}
 }
@@ -50,17 +50,17 @@ func convertToGRPCStatus(err error) *status.Status {
 	if err == nil {
 		return status.New(codes.OK, "")
 	}
-	
+
 	// Handle database errors
 	if errors.Is(err, sql.ErrNoRows) {
 		return status.New(codes.NotFound, "resource not found")
 	}
-	
+
 	// Handle validation errors (could be extended with custom error types)
 	if validationErr, ok := err.(*ValidationError); ok {
 		return status.New(codes.InvalidArgument, validationErr.Message)
 	}
-	
+
 	// Handle context errors
 	if errors.Is(err, context.Canceled) {
 		return status.New(codes.Canceled, "request cancelled")
@@ -68,7 +68,7 @@ func convertToGRPCStatus(err error) *status.Status {
 	if errors.Is(err, context.DeadlineExceeded) {
 		return status.New(codes.DeadlineExceeded, "request deadline exceeded")
 	}
-	
+
 	// Default to internal error
 	return status.New(codes.Internal, "internal server error")
 }
@@ -98,4 +98,3 @@ func NewValidationError(field, message string) *ValidationError {
 		Message: message,
 	}
 }
-

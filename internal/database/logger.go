@@ -26,16 +26,16 @@ func NewQueryLogger(db *sqlx.DB, logger *slog.Logger) *QueryLogger {
 func (ql *QueryLogger) Get(dest interface{}, query string, args ...interface{}) error {
 	start := time.Now()
 	redactedArgs := ql.redactSensitiveArgs(args)
-	
+
 	ql.logger.Debug("Executing query",
 		"query", query,
 		"args", redactedArgs,
 		"operation", "Get",
 	)
-	
+
 	err := ql.db.Get(dest, query, args...)
 	duration := time.Since(start)
-	
+
 	if err != nil {
 		ql.logger.Error("Query failed",
 			"query", query,
@@ -52,7 +52,7 @@ func (ql *QueryLogger) Get(dest interface{}, query string, args ...interface{}) 
 			"duration_ms", duration.Milliseconds(),
 		)
 	}
-	
+
 	return err
 }
 
@@ -60,16 +60,16 @@ func (ql *QueryLogger) Get(dest interface{}, query string, args ...interface{}) 
 func (ql *QueryLogger) Select(dest interface{}, query string, args ...interface{}) error {
 	start := time.Now()
 	redactedArgs := ql.redactSensitiveArgs(args)
-	
+
 	ql.logger.Debug("Executing query",
 		"query", query,
 		"args", redactedArgs,
 		"operation", "Select",
 	)
-	
+
 	err := ql.db.Select(dest, query, args...)
 	duration := time.Since(start)
-	
+
 	if err != nil {
 		ql.logger.Error("Query failed",
 			"query", query,
@@ -86,7 +86,7 @@ func (ql *QueryLogger) Select(dest interface{}, query string, args ...interface{
 			"duration_ms", duration.Milliseconds(),
 		)
 	}
-	
+
 	return err
 }
 
@@ -94,16 +94,16 @@ func (ql *QueryLogger) Select(dest interface{}, query string, args ...interface{
 func (ql *QueryLogger) Exec(query string, args ...interface{}) (sql.Result, error) {
 	start := time.Now()
 	redactedArgs := ql.redactSensitiveArgs(args)
-	
+
 	ql.logger.Debug("Executing query",
 		"query", query,
 		"args", redactedArgs,
 		"operation", "Exec",
 	)
-	
+
 	result, err := ql.db.Exec(query, args...)
 	duration := time.Since(start)
-	
+
 	if err != nil {
 		ql.logger.Error("Query failed",
 			"query", query,
@@ -122,7 +122,7 @@ func (ql *QueryLogger) Exec(query string, args ...interface{}) (sql.Result, erro
 			"rows_affected", rowsAffected,
 		)
 	}
-	
+
 	return result, err
 }
 
@@ -130,16 +130,16 @@ func (ql *QueryLogger) Exec(query string, args ...interface{}) (sql.Result, erro
 func (ql *QueryLogger) NamedExec(query string, arg interface{}) (sql.Result, error) {
 	start := time.Now()
 	redactedArg := ql.redactSensitiveNamedArgs(arg)
-	
+
 	ql.logger.Debug("Executing query",
 		"query", query,
 		"args", redactedArg,
 		"operation", "NamedExec",
 	)
-	
+
 	result, err := ql.db.NamedExec(query, arg)
 	duration := time.Since(start)
-	
+
 	if err != nil {
 		ql.logger.Error("Query failed",
 			"query", query,
@@ -158,7 +158,7 @@ func (ql *QueryLogger) NamedExec(query string, arg interface{}) (sql.Result, err
 			"rows_affected", rowsAffected,
 		)
 	}
-	
+
 	return result, err
 }
 
@@ -166,23 +166,23 @@ func (ql *QueryLogger) NamedExec(query string, arg interface{}) (sql.Result, err
 func (ql *QueryLogger) QueryRow(query string, args ...interface{}) *sql.Row {
 	start := time.Now()
 	redactedArgs := ql.redactSensitiveArgs(args)
-	
+
 	ql.logger.Debug("Executing query",
 		"query", query,
 		"args", redactedArgs,
 		"operation", "QueryRow",
 	)
-	
+
 	row := ql.db.QueryRow(query, args...)
 	duration := time.Since(start)
-	
+
 	ql.logger.Info("Query row started",
 		"query", query,
 		"args", redactedArgs,
 		"operation", "QueryRow",
 		"duration_ms", duration.Milliseconds(),
 	)
-	
+
 	return row
 }
 
@@ -211,4 +211,3 @@ func (ql *QueryLogger) redactSensitiveNamedArgs(arg interface{}) interface{} {
 func (ql *QueryLogger) GetDB() *sqlx.DB {
 	return ql.db
 }
-

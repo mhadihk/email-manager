@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/google/uuid"
 	"email-manager/internal/database/models"
+	"github.com/google/uuid"
 )
 
 // TemplateEngine handles template loading and rendering
@@ -22,18 +22,18 @@ type TemplateEngine interface {
 }
 
 type templateEngine struct {
-	templates map[string]*template.Template
+	templates       map[string]*template.Template
 	templateContent map[string]string // Store raw template content for subject extraction
-	templatesDir string
-	mu sync.RWMutex
+	templatesDir    string
+	mu              sync.RWMutex
 }
 
 // NewTemplateEngine creates a new template engine
 func NewTemplateEngine(templatesDir string) TemplateEngine {
 	return &templateEngine{
-		templates: make(map[string]*template.Template),
+		templates:       make(map[string]*template.Template),
 		templateContent: make(map[string]string),
-		templatesDir: templatesDir,
+		templatesDir:    templatesDir,
 	}
 }
 
@@ -117,7 +117,7 @@ func (te *templateEngine) ExtractSubject(templateName string, variables map[stri
 
 	// Merge customizations with variables
 	data := make(map[string]interface{})
-	
+
 	// Copy variables first
 	for k, v := range variables {
 		data[k] = v
@@ -143,18 +143,18 @@ func (te *templateEngine) ExtractSubject(templateName string, variables map[stri
 		if strings.HasPrefix(line, "Subject:") {
 			subjectLine := strings.TrimPrefix(line, "Subject:")
 			subjectLine = strings.TrimSpace(subjectLine)
-			
+
 			// Render subject with template variables
 			tmpl, err := template.New("subject").Parse(subjectLine)
 			if err != nil {
 				return "", fmt.Errorf("failed to parse subject template: %w", err)
 			}
-			
+
 			var subjectBuf bytes.Buffer
 			if err := tmpl.Execute(&subjectBuf, data); err != nil {
 				return "", fmt.Errorf("failed to render subject: %w", err)
 			}
-			
+
 			return subjectBuf.String(), nil
 		}
 	}
@@ -176,7 +176,7 @@ func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName strin
 
 	// Merge customizations with variables
 	data := make(map[string]interface{})
-	
+
 	// Copy variables first
 	for k, v := range variables {
 		data[k] = v
@@ -264,4 +264,3 @@ func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName strin
 
 	return subject, htmlBuf.String(), textBuf.String(), nil
 }
-

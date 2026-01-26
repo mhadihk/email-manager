@@ -4,29 +4,29 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/google/uuid"
 	"email-manager/internal/database"
 	"email-manager/internal/database/models"
 	pb "email-manager/proto/email"
+	"github.com/google/uuid"
 )
 
 // EmailService implements the gRPC EmailServiceServer interface
 
 type emailService struct {
 	pb.UnimplementedEmailServiceServer
-	repo          database.Repository
-	smtpClient    SMTPClient
+	repo           database.Repository
+	smtpClient     SMTPClient
 	templateEngine TemplateEngine
-	defaultConfig SMTPConfig
+	defaultConfig  SMTPConfig
 }
 
 // NewEmailService creates a new email service with dependency injection
 func NewEmailService(repo database.Repository, smtpClient SMTPClient, templateEngine TemplateEngine, defaultConfig SMTPConfig) pb.EmailServiceServer {
 	return &emailService{
-		repo:          repo,
-		smtpClient:    smtpClient,
+		repo:           repo,
+		smtpClient:     smtpClient,
 		templateEngine: templateEngine,
-		defaultConfig: defaultConfig,
+		defaultConfig:  defaultConfig,
 	}
 }
 
@@ -137,15 +137,15 @@ func (s *emailService) SendBulkEmail(ctx context.Context, req *pb.SendBulkEmailR
 		err := s.smtpClient.SendEmail(config, req.From.Email, []string{addr}, cc, bcc, req.Subject, req.BodyHtml, req.BodyText, attachments)
 		if err != nil {
 			results = append(results, &pb.BulkEmailResult{
-				Email: addr,
+				Email:   addr,
 				Success: false,
-				Error: err.Error(),
+				Error:   err.Error(),
 			})
 			failed++
 		} else {
 			results = append(results, &pb.BulkEmailResult{
-				Email: addr,
-				Success: true,
+				Email:     addr,
+				Success:   true,
 				MessageId: uuid.New().String(),
 			})
 			successful++
@@ -153,10 +153,10 @@ func (s *emailService) SendBulkEmail(ctx context.Context, req *pb.SendBulkEmailR
 	}
 
 	return &pb.SendBulkEmailResponse{
-		Total: int32(len(to)),
+		Total:      int32(len(to)),
 		Successful: int32(successful),
-		Failed: int32(failed),
-		Results: results,
+		Failed:     int32(failed),
+		Results:    results,
 	}, nil
 }
 
@@ -245,11 +245,11 @@ func (s *emailService) GetSMTPConfig(ctx context.Context, req *pb.GetSMTPConfigR
 		Exists: true,
 		Config: &pb.SMTPConfig{
 			ServerAddress:    dbConfig.ServerAddress,
-			Port:            int32(dbConfig.Port),
+			Port:             int32(dbConfig.Port),
 			EncryptionMethod: dbConfig.EncryptionMethod,
-			FromAddress:     dbConfig.FromAddress,
-			Username:        dbConfig.Username,
-			Password:        dbConfig.Password,
+			FromAddress:      dbConfig.FromAddress,
+			Username:         dbConfig.Username,
+			Password:         dbConfig.Password,
 		},
 	}, nil
 }
@@ -262,11 +262,11 @@ func (s *emailService) UpdateSMTPConfig(ctx context.Context, req *pb.UpdateSMTPC
 
 	dbConfig := &models.SMTPConfig{
 		ServerAddress:    req.Config.ServerAddress,
-		Port:            int(req.Config.Port),
+		Port:             int(req.Config.Port),
 		EncryptionMethod: req.Config.EncryptionMethod,
-		FromAddress:     req.Config.FromAddress,
-		Username:        req.Config.Username,
-		Password:        req.Config.Password,
+		FromAddress:      req.Config.FromAddress,
+		Username:         req.Config.Username,
+		Password:         req.Config.Password,
 	}
 
 	// Check if exists
@@ -330,9 +330,9 @@ func (s *emailService) GetTemplateCustomizations(ctx context.Context, req *pb.Ge
 		Exists: true,
 		Customizations: &pb.TemplateCustomizations{
 			ContentDescription: customizations.ContentDescription,
-			LinkedinPageUrl:     customizations.LinkedInPageURL,
-			LinkedinEnabled:     customizations.LinkedInEnabled,
-			OtherLinks:          otherLinks,
+			LinkedinPageUrl:    customizations.LinkedInPageURL,
+			LinkedinEnabled:    customizations.LinkedInEnabled,
+			OtherLinks:         otherLinks,
 		},
 	}, nil
 }
@@ -350,9 +350,9 @@ func (s *emailService) UpdateTemplateCustomizations(ctx context.Context, req *pb
 
 	customizations := &models.TemplateCustomizations{
 		ContentDescription: req.Customizations.ContentDescription,
-		LinkedInPageURL:   req.Customizations.LinkedinPageUrl,
-		LinkedInEnabled:   req.Customizations.LinkedinEnabled,
-		OtherLinks:        otherLinks,
+		LinkedInPageURL:    req.Customizations.LinkedinPageUrl,
+		LinkedInEnabled:    req.Customizations.LinkedinEnabled,
+		OtherLinks:         otherLinks,
 	}
 
 	// Check if exists
@@ -387,4 +387,3 @@ func (s *emailService) DeleteTemplateCustomizations(ctx context.Context, req *pb
 
 	return &pb.DeleteTemplateCustomizationsResponse{Success: true}, nil
 }
-

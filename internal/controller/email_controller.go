@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/google/uuid"
 	"email-manager/internal/middleware"
 	pb "email-manager/proto/email"
+	"github.com/google/uuid"
 )
 
 // EmailController wraps the email service with request validation
@@ -362,9 +362,9 @@ func (c *EmailController) validateUpdateSMTPConfigRequest(req *pb.UpdateSMTPConf
 	}
 
 	validEncryptionMethods := map[string]bool{
-		"none":      true,
-		"starttls":  true,
-		"ssl_tls":   true,
+		"none":     true,
+		"starttls": true,
+		"ssl_tls":  true,
 	}
 	if !validEncryptionMethods[req.Config.EncryptionMethod] {
 		return middleware.NewValidationError("encryption_method", "encryption_method must be one of: none, starttls, ssl_tls")
@@ -413,4 +413,3 @@ func (c *EmailController) validateUpdateTemplateCustomizationsRequest(req *pb.Up
 
 	return nil
 }
-

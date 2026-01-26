@@ -21,18 +21,18 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
 		start := time.Now()
-		
+
 		// Generate or extract request ID
 		requestID := getOrCreateRequestID(ctx)
 		ctx = context.WithValue(ctx, "request_id", requestID)
-		
+
 		// Extract metadata
 		md, _ := metadata.FromIncomingContext(ctx)
 		peerInfo, _ := peer.FromContext(ctx)
-		
+
 		// Extract company_id from request if available
 		companyID := extractCompanyID(req)
-		
+
 		// Log incoming request
 		logger.Info("gRPC request received",
 			"method", info.FullMethod,
@@ -41,17 +41,17 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 			"peer", peerInfo.Addr.String(),
 			"user_agent", getMetadataValue(md, "user-agent"),
 		)
-		
+
 		// Call the handler
 		resp, err := handler(ctx, req)
-		
+
 		// Calculate duration
 		duration := time.Since(start)
-		
+
 		// Get status code
 		st, _ := status.FromError(err)
 		statusCode := st.Code().String()
-		
+
 		// Log response or error
 		if err != nil {
 			logger.Error("gRPC request failed",
@@ -71,7 +71,7 @@ func LoggingInterceptor(logger *slog.Logger) grpc.UnaryServerInterceptor {
 				"duration_ms", duration.Milliseconds(),
 			)
 		}
-		
+
 		return resp, err
 	}
 }
@@ -85,12 +85,12 @@ func getOrCreateRequestID(ctx context.Context) string {
 			return requestIDs[0]
 		}
 	}
-	
+
 	// Check if request ID was already set in context
 	if id, ok := ctx.Value("request_id").(string); ok && id != "" {
 		return id
 	}
-	
+
 	// Generate new request ID
 	return uuid.New().String()
 }
@@ -101,11 +101,11 @@ func extractCompanyID(req interface{}) string {
 	type companyIDGetter interface {
 		GetCompanyId() string
 	}
-	
+
 	if getter, ok := req.(companyIDGetter); ok {
 		return getter.GetCompanyId()
 	}
-	
+
 	return ""
 }
 
@@ -117,4 +117,3 @@ func getMetadataValue(md metadata.MD, key string) string {
 	}
 	return ""
 }
-

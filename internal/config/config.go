@@ -7,26 +7,26 @@ import (
 )
 
 type Config struct {
-	DatabaseURL        string
-	GRPCPort           int
-	DefaultSMTPHost    string
-	DefaultSMTPPort    int
-	DefaultSMTPUsername string
-	DefaultSMTPPassword string
+	DatabaseURL          string
+	GRPCPort             int
+	DefaultSMTPHost      string
+	DefaultSMTPPort      int
+	DefaultSMTPUsername  string
+	DefaultSMTPPassword  string
 	DefaultSMTPFromEmail string
-	DefaultSMTPFromName string
+	DefaultSMTPFromName  string
 }
 
 func Load() (*Config, error) {
 	cfg := &Config{
-		DatabaseURL:        getEnv("DATABASE_URL", "postgres://email_user:email_password@localhost:5432/email_manager?sslmode=disable"),
-		GRPCPort:           getEnvAsInt("GRPC_PORT", 50051),
-		DefaultSMTPHost:    getEnv("DEFAULT_SMTP_HOST", "smtp.sendgrid.net"),
-		DefaultSMTPPort:    getEnvAsInt("DEFAULT_SMTP_PORT", 587),
-		DefaultSMTPUsername: getEnv("DEFAULT_SMTP_USERNAME", ""),
-		DefaultSMTPPassword: getEnv("DEFAULT_SMTP_PASSWORD", ""),
+		DatabaseURL:          getEnv("DATABASE_URL", "postgres://email_user:email_password@localhost:5432/email_manager?sslmode=disable"),
+		GRPCPort:             getEnvAsInt("GRPC_PORT", 50051),
+		DefaultSMTPHost:      getEnv("DEFAULT_SMTP_HOST", "smtp.sendgrid.net"),
+		DefaultSMTPPort:      getEnvAsInt("DEFAULT_SMTP_PORT", 587),
+		DefaultSMTPUsername:  getEnv("DEFAULT_SMTP_USERNAME", ""),
+		DefaultSMTPPassword:  getEnv("DEFAULT_SMTP_PASSWORD", ""),
 		DefaultSMTPFromEmail: getEnv("DEFAULT_SMTP_FROM_EMAIL", "noreply@example.com"),
-		DefaultSMTPFromName: getEnv("DEFAULT_SMTP_FROM_NAME", "Email Service"),
+		DefaultSMTPFromName:  getEnv("DEFAULT_SMTP_FROM_NAME", "Email Service"),
 	}
 
 	if cfg.DatabaseURL == "" {
@@ -51,5 +51,3 @@ func getEnvAsInt(key string, defaultValue int) int {
 	}
 	return defaultValue
 }
-
-

@@ -126,4 +126,3 @@ func runMigrations(databaseURL string) error {
 	log.Println("Migrations completed successfully")
 	return nil
 }
-

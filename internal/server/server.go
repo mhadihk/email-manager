@@ -7,17 +7,17 @@ import (
 	"net"
 
 	"email-manager/internal/middleware"
+	pb "email-manager/proto/email"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
-	pb "email-manager/proto/email"
 )
 
 // Server wraps the gRPC server
 type Server struct {
-	grpcServer  *grpc.Server
-	port        int
+	grpcServer   *grpc.Server
+	port         int
 	emailService pb.EmailServiceServer
-	logger      *slog.Logger
+	logger       *slog.Logger
 }
 
 // NewServer creates a new gRPC server with interceptors
@@ -34,10 +34,10 @@ func NewServer(port int, emailService pb.EmailServiceServer, logger *slog.Logger
 	)
 
 	return &Server{
-		port:        port,
+		port:         port,
 		emailService: emailService,
-		grpcServer:  grpcServer,
-		logger:      logger,
+		grpcServer:   grpcServer,
+		logger:       logger,
 	}
 }
 
@@ -88,4 +88,3 @@ func (s *Server) Shutdown(ctx context.Context) error {
 		return err
 	}
 }
-

@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
+	"email-manager/internal/database/models"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
-	"email-manager/internal/database/models"
 )
 
 type postgresRepository struct {
@@ -32,7 +32,7 @@ func (r *postgresRepository) GetSMTPConfig(companyID uuid.UUID) (*models.SMTPCon
 	var config models.SMTPConfig
 	query := `SELECT id, company_id, server_address, port, encryption_method, from_address, username, password, created_at, updated_at 
 	          FROM smtp_configs WHERE company_id = $1`
-	
+
 	err := r.logger.Get(&config, query, companyID)
 	if err == sql.ErrNoRows {
 		return nil, nil
@@ -46,11 +46,11 @@ func (r *postgresRepository) GetSMTPConfig(companyID uuid.UUID) (*models.SMTPCon
 func (r *postgresRepository) CreateSMTPConfig(companyID uuid.UUID, config *models.SMTPConfig) error {
 	query := `INSERT INTO smtp_configs (company_id, server_address, port, encryption_method, from_address, username, password, created_at, updated_at)
 	          VALUES (:company_id, :server_address, :port, :encryption_method, :from_address, :username, :password, :created_at, :updated_at)`
-	
+
 	config.CompanyID = companyID
 	config.CreatedAt = time.Now()
 	config.UpdatedAt = time.Now()
-	
+
 	_, err := r.logger.NamedExec(query, config)
 	return err
 }
@@ -60,10 +60,10 @@ func (r *postgresRepository) UpdateSMTPConfig(companyID uuid.UUID, config *model
 	          SET server_address = :server_address, port = :port, encryption_method = :encryption_method, 
 	              from_address = :from_address, username = :username, password = :password, updated_at = :updated_at
 	          WHERE company_id = :company_id`
-	
+
 	config.CompanyID = companyID
 	config.UpdatedAt = time.Now()
-	
+
 	_, err := r.logger.NamedExec(query, config)
 	return err
 }
@@ -80,7 +80,7 @@ func (r *postgresRepository) GetTemplateCustomizations(companyID uuid.UUID) (*mo
 	var customizations models.TemplateCustomizations
 	query := `SELECT id, company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, created_at, updated_at 
 	          FROM template_customizations WHERE company_id = $1`
-	
+
 	var otherLinksJSON []byte
 	err := r.logger.QueryRow(query, companyID).Scan(
 		&customizations.ID,
@@ -92,14 +92,14 @@ func (r *postgresRepository) GetTemplateCustomizations(companyID uuid.UUID) (*mo
 		&customizations.CreatedAt,
 		&customizations.UpdatedAt,
 	)
-	
+
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	
+
 	if len(otherLinksJSON) > 0 {
 		if err := json.Unmarshal(otherLinksJSON, &customizations.OtherLinks); err != nil {
 			return nil, err
@@ -107,7 +107,7 @@ func (r *postgresRepository) GetTemplateCustomizations(companyID uuid.UUID) (*mo
 	} else {
 		customizations.OtherLinks = make(map[string]interface{})
 	}
-	
+
 	return &customizations, nil
 }
 
@@ -116,14 +116,14 @@ func (r *postgresRepository) CreateTemplateCustomizations(companyID uuid.UUID, c
 	if err != nil {
 		return err
 	}
-	
+
 	query := `INSERT INTO template_customizations (company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, created_at, updated_at)
 	          VALUES ($1, $2, $3, $4, $5, $6, $7)`
-	
+
 	customizations.CompanyID = companyID
 	customizations.CreatedAt = time.Now()
 	customizations.UpdatedAt = time.Now()
-	
+
 	_, err = r.logger.Exec(query, companyID, customizations.ContentDescription, customizations.LinkedInPageURL,
 		customizations.LinkedInEnabled, otherLinksJSON, customizations.CreatedAt, customizations.UpdatedAt)
 	return err
@@ -134,14 +134,14 @@ func (r *postgresRepository) UpdateTemplateCustomizations(companyID uuid.UUID, c
 	if err != nil {
 		return err
 	}
-	
+
 	query := `UPDATE template_customizations 
 	          SET content_description = $1, linkedin_page_url = $2, linkedin_enabled = $3, other_links = $4, updated_at = $5
 	          WHERE company_id = $6`
-	
+
 	customizations.CompanyID = companyID
 	customizations.UpdatedAt = time.Now()
-	
+
 	_, err = r.logger.Exec(query, customizations.ContentDescription, customizations.LinkedInPageURL,
 		customizations.LinkedInEnabled, otherLinksJSON, customizations.UpdatedAt, companyID)
 	return err
@@ -152,5 +152,3 @@ func (r *postgresRepository) DeleteTemplateCustomizations(companyID uuid.UUID) e
 	_, err := r.logger.Exec(query, companyID)
 	return err
 }
-
-
