@@ -1,4 +1,4 @@
-Subject: Welcome to {{.CompanyName}}!
+Subject: Welcome to {{.companyName}}!
 
 <!DOCTYPE html>
 <html>
@@ -8,9 +8,9 @@ Subject: Welcome to {{.CompanyName}}!
 </head>
 <body>
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-        <h1>Welcome to {{.CompanyName}}!</h1>
+        <h1>Welcome to {{.companyName}}!</h1>
         
-        <p>Hi {{.UserName}},</p>
+        <p>Hi {{.userName}},</p>
         
         {{if .ContentDescription}}
         <p>{{.ContentDescription}}</p>
@@ -18,13 +18,13 @@ Subject: Welcome to {{.CompanyName}}!
         
         <p>Your account has been created successfully.</p>
         
-        {{if .LinkedInPageURL}}
+        {{if .linkedInPageURL}}
         <p>
-            <a href="{{.LinkedInPageURL}}">Follow us on LinkedIn</a>
+            <a href="{{.linkedInPageURL}}">Follow us on LinkedIn</a>
         </p>
         {{end}}
         
-        {{if .OtherLinks}}
+        {{if .otherLinks}}
         <div>
             {{range $key, $value := .OtherLinks}}
             <a href="{{$value}}">{{$key}}</a> |
@@ -32,7 +32,7 @@ Subject: Welcome to {{.CompanyName}}!
         </div>
         {{end}}
         
-        <p>Best regards,<br>{{.CompanyName}}</p>
+        <p>Best regards,<br>{{.companyName}}</p>
     </div>
 </body>
 </html>

@@ -129,10 +129,14 @@ func (te *templateEngine) ExtractSubject(templateName string, variables map[stri
 			data["ContentDescription"] = customizations.ContentDescription
 		}
 		if customizations.LinkedInPageURL != "" && customizations.LinkedInEnabled {
+			// Provide both PascalCase and camelCase for template compatibility
 			data["LinkedInPageURL"] = customizations.LinkedInPageURL
+			data["linkedInPageURL"] = customizations.LinkedInPageURL
 		}
 		if len(customizations.OtherLinks) > 0 {
+			// Provide both PascalCase and camelCase for template compatibility
 			data["OtherLinks"] = customizations.OtherLinks
+			data["otherLinks"] = customizations.OtherLinks
 		}
 	}
 
@@ -188,10 +192,14 @@ func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName strin
 			data["ContentDescription"] = customizations.ContentDescription
 		}
 		if customizations.LinkedInPageURL != "" && customizations.LinkedInEnabled {
+			// Provide both PascalCase and camelCase for template compatibility
 			data["LinkedInPageURL"] = customizations.LinkedInPageURL
+			data["linkedInPageURL"] = customizations.LinkedInPageURL
 		}
 		if len(customizations.OtherLinks) > 0 {
+			// Provide both PascalCase and camelCase for template compatibility
 			data["OtherLinks"] = customizations.OtherLinks
+			data["otherLinks"] = customizations.OtherLinks
 		}
 	}
 

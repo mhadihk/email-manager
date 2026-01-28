@@ -67,7 +67,7 @@ func main() {
 	defaultConfig := email.SMTPConfig{
 		ServerAddress:    cfg.DefaultSMTPHost,
 		Port:             cfg.DefaultSMTPPort,
-		EncryptionMethod: "starttls",
+		EncryptionMethod: cfg.DefaultSMTPEncryptionMethod,
 		FromAddress:      cfg.DefaultSMTPFromEmail,
 		Username:         cfg.DefaultSMTPUsername,
 		Password:         cfg.DefaultSMTPPassword,

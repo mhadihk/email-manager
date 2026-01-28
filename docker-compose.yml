@@ -20,11 +20,26 @@ services:
     networks:
       - email-manager-network
 
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: email-manager-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - email-manager-network
+
 volumes:
   postgres_data:
 
 networks:
   email-manager-network:
     driver: bridge
+
+
+
+
+
+
 
 

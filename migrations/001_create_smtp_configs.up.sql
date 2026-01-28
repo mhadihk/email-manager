@@ -14,3 +14,9 @@ CREATE TABLE smtp_configs (
 CREATE INDEX idx_smtp_configs_company_id ON smtp_configs(company_id);
 
 
+
+
+
+
+
+

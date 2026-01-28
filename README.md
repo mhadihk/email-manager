@@ -339,6 +339,77 @@ Each company can configure their own SMTP server with:
 
 If a company doesn't have a custom SMTP config, the service falls back to the default configuration.
 
+## Testing
+
+### Running Tests
+
+The project includes both unit tests and integration tests:
+
+**Unit Tests:**
+```bash
+make test
+# or
+go test ./...
+```
+
+**Integration Tests:**
+Integration tests require MailHog and PostgreSQL to be running:
+
+```bash
+# Start required services
+docker-compose up -d postgres mailhog
+
+# Run integration tests
+make test-integration
+# or
+go test -tags=integration ./...
+```
+
+### MailHog Setup
+
+MailHog is used for testing email delivery. It provides:
+- SMTP server on port `1025` (for sending emails)
+- Web UI on port `8025` (http://localhost:8025) to view emails
+- API on `http://localhost:8025/api/v2/messages` to verify emails programmatically
+
+**Start MailHog:**
+```bash
+docker-compose up -d mailhog
+```
+
+**View emails in browser:**
+Open http://localhost:8025 in your browser to see all captured emails.
+
+### Test Structure
+
+- **Unit Tests** (`internal/email/template_test.go`):
+  - Test template rendering
+  - Test subject extraction
+  - Test variable substitution
+  - Test conditional rendering
+
+- **Integration Tests** (`internal/email/service_integration_test.go`):
+  - Test email sending with MailHog
+  - Test template rendering with real SMTP
+  - Verify email content via MailHog API
+  - Test with and without customizations
+
+### Test Data
+
+Test data fixtures are located in `test/testdata/`:
+- `welcome_email_data.json` - Basic welcome email test data
+- `welcome_email_with_customizations.json` - Welcome email with customizations
+- `password_reset_data.json` - Basic password reset test data
+- `password_reset_with_customizations.json` - Password reset with customizations
+
+### Writing New Tests
+
+When adding new templates, create corresponding tests:
+
+1. Add unit test in `template_test.go` for rendering
+2. Add integration test in `service_integration_test.go` for email delivery
+3. Add test data fixture in `test/testdata/`
+
 ## Development
 
 ### Makefile Commands
@@ -363,6 +434,9 @@ make run
 
 # Run tests
 make test
+
+# Run integration tests (requires MailHog and PostgreSQL)
+make test-integration
 
 # Run tests with coverage
 make test-coverage

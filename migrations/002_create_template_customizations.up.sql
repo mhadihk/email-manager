@@ -12,3 +12,9 @@ CREATE TABLE template_customizations (
 CREATE INDEX idx_template_customizations_company_id ON template_customizations(company_id);
 
 
+
+
+
+
+
+

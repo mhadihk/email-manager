@@ -413,3 +413,9 @@ func (c *EmailController) validateUpdateTemplateCustomizationsRequest(req *pb.Up
 
 	return nil
 }
+
+
+
+
+
+

@@ -19,3 +19,9 @@ type Repository interface {
 	UpdateTemplateCustomizations(companyID uuid.UUID, customizations *models.TemplateCustomizations) error
 	DeleteTemplateCustomizations(companyID uuid.UUID) error
 }
+
+
+
+
+
+

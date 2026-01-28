@@ -169,6 +169,7 @@ func (s *emailService) SendTemplatedEmail(ctx context.Context, req *pb.SendTempl
 	// Get SMTP config first to get from_address
 	config, err := s.getSMTPConfigForCompany(companyID)
 	if err != nil {
+		fmt.Printf("%s", err.Error())
 		return &pb.SendTemplatedEmailResponse{Success: false, Error: err.Error()}, nil
 	}
 
@@ -183,6 +184,7 @@ func (s *emailService) SendTemplatedEmail(ctx context.Context, req *pb.SendTempl
 	for k, v := range req.TemplateData {
 		templateData[k] = v
 	}
+	fmt.Printf("%v", templateData);
 
 	// Render template (returns subject, html, text)
 	subject, bodyHTML, bodyText, err := s.templateEngine.RenderTemplate(companyID, req.TemplateName, templateData, customizations)
@@ -220,6 +222,7 @@ func (s *emailService) SendTemplatedEmail(ctx context.Context, req *pb.SendTempl
 
 	err = s.smtpClient.SendEmail(config, fromAddress, to, cc, bcc, subject, bodyHTML, bodyText, attachments)
 	if err != nil {
+		fmt.Printf("%s", err.Error())
 		return &pb.SendTemplatedEmailResponse{Success: false, Error: err.Error()}, nil
 	}
 
