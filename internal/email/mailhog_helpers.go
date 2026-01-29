@@ -165,3 +165,4 @@ func waitForMailHogMessage(t *testing.T, timeout time.Duration) []MailHogMessage
 	return []MailHogMessage{}
 }
 
+
