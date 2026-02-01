@@ -336,6 +336,7 @@ func (s *emailService) GetTemplateCustomizations(ctx context.Context, req *pb.Ge
 			LinkedinPageUrl:    customizations.LinkedInPageURL,
 			LinkedinEnabled:    customizations.LinkedInEnabled,
 			OtherLinks:         otherLinks,
+			LogoBase64:         customizations.LogoBase64,
 		},
 	}, nil
 }
@@ -356,6 +357,7 @@ func (s *emailService) UpdateTemplateCustomizations(ctx context.Context, req *pb
 		LinkedInPageURL:    req.Customizations.LinkedinPageUrl,
 		LinkedInEnabled:    req.Customizations.LinkedinEnabled,
 		OtherLinks:         otherLinks,
+		LogoBase64:         req.Customizations.LogoBase64,
 	}
 
 	// Check if exists

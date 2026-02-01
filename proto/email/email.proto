@@ -138,6 +138,7 @@ message TemplateCustomizations {
   string linkedin_page_url = 2;
   bool linkedin_enabled = 3;
   map<string, string> other_links = 4; // JSONB as map
+  string logo_base64 = 5; // Base64 encoded logo image
 }
 
 message GetTemplateCustomizationsRequest {

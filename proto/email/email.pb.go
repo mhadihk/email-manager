@@ -1078,6 +1078,7 @@ type TemplateCustomizations struct {
 	LinkedinPageUrl    string                 `protobuf:"bytes,2,opt,name=linkedin_page_url,json=linkedinPageUrl,proto3" json:"linkedin_page_url,omitempty"`
 	LinkedinEnabled    bool                   `protobuf:"varint,3,opt,name=linkedin_enabled,json=linkedinEnabled,proto3" json:"linkedin_enabled,omitempty"`
 	OtherLinks         map[string]string      `protobuf:"bytes,4,rep,name=other_links,json=otherLinks,proto3" json:"other_links,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // JSONB as map
+	LogoBase64         string                 `protobuf:"bytes,5,opt,name=logo_base64,json=logoBase64,proto3" json:"logo_base64,omitempty"`                                                                           // Base64 encoded logo image
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1138,6 +1139,13 @@ func (x *TemplateCustomizations) GetOtherLinks() map[string]string {
 		return x.OtherLinks
 	}
 	return nil
+}
+
+func (x *TemplateCustomizations) GetLogoBase64() string {
+	if x != nil {
+		return x.LogoBase64
+	}
+	return ""
 }
 
 type GetTemplateCustomizationsRequest struct {
@@ -1531,13 +1539,15 @@ const file_proto_email_email_proto_rawDesc = "" +
 	"company_id\x18\x01 \x01(\tR\tcompanyId\"J\n" +
 	"\x18DeleteSMTPConfigResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x14\n" +
-	"\x05error\x18\x02 \x01(\tR\x05error\"\xaf\x02\n" +
+	"\x05error\x18\x02 \x01(\tR\x05error\"\xd0\x02\n" +
 	"\x16TemplateCustomizations\x12/\n" +
 	"\x13content_description\x18\x01 \x01(\tR\x12contentDescription\x12*\n" +
 	"\x11linkedin_page_url\x18\x02 \x01(\tR\x0flinkedinPageUrl\x12)\n" +
 	"\x10linkedin_enabled\x18\x03 \x01(\bR\x0flinkedinEnabled\x12N\n" +
 	"\vother_links\x18\x04 \x03(\v2-.email.TemplateCustomizations.OtherLinksEntryR\n" +
-	"otherLinks\x1a=\n" +
+	"otherLinks\x12\x1f\n" +
+	"\vlogo_base64\x18\x05 \x01(\tR\n" +
+	"logoBase64\x1a=\n" +
 	"\x0fOtherLinksEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"A\n" +

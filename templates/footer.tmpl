@@ -1,0 +1,78 @@
+{{define "footer"}}
+<table border="0" cellpadding="0" cellspacing="0" align="center" width="100%" role="module" data-type="columns" style="padding:0px 0px 0px 0px;" bgcolor="#F9F9F9" data-distribution="1">
+    <tbody>
+      <tr role="module-content">
+        <td height="100%" valign="top"><table width="600" style="width:600px; border-spacing:0; border-collapse:collapse; margin:0px 0px 0px 0px;" cellpadding="0" cellspacing="0" align="left" border="0" bgcolor="" class="column column-0">
+      <tbody>
+        <tr>
+          <td style="padding:0px;margin:0px;border-spacing:0;"><table class="module" role="module" data-type="code" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;" data-muid="59545f2d-422d-4e3d-9b14-9e7d2e5377bd">
+    <tbody>
+      <tr>
+        <td height="100%" valign="top" role="module-content">
+
+
+
+
+
+<div style="padding: 1rem 32px;">
+  <table width="100%" cellspacing="0" cellpadding="0" style="font-family: Arial, sans-serif; color: #202023;">
+    <tr>
+      <td style="text-align: left; font-size: 14px; color: #202023;">
+        {{if .otherLinks}}
+          {{range $key, $value := .otherLinks}}
+            <a href="{{$value}}" style="color: #202023; font-weight: 400; text-decoration: none;" target="_blank" clicktracking="off">{{$key}} &nbsp;</a>
+            <span style="color: #CACACD;"> | </span>&nbsp;
+          {{end}}
+        {{else}}
+          <!-- Default links if OtherLinks not provided -->
+          <a href="https://help.trio.so/en/" style="color: #202023; font-weight: 400; text-decoration: none;" target="_blank" clicktracking="off">Help Center &nbsp;</a>
+          <span style="color: #CACACD;"> | </span>&nbsp;
+          <a href="https://trio.so/privacy-policy" style="color: #202023; font-weight: 400; text-decoration: none;" target="_blank" clicktracking="off">Privacy Policy &nbsp;</a>
+          <span style="color: #CACACD;"> | </span>&nbsp;
+          <a href="https://trio.so/contact-us" style="color: #202023; font-weight: 400; text-decoration: none;" target="_blank" clicktracking="off">Contact Us</a>
+        {{end}}
+      </td>
+      <td style="text-align: right;">
+        {{if .linkedInPageURL}}
+        <a href="{{.linkedInPageURL}}" target="_blank" clicktracking="off">
+          <img src="http://cdn.mcauto-images-production.sendgrid.net/c8ccc907b7b2802b/b8cc1032-e104-499b-877d-b81d7e7a3082/16x16.png" alt="LinkedIn" style="display: inline-block; width: 16px; height: 16px; border: none;">
+        </a>
+        {{end}}
+      </td>
+    </tr>
+  </table>
+</div>
+</td>
+      </tr>
+    </tbody>
+  </table></td>
+        </tr>
+      </tbody>
+    </table></td>
+      </tr>
+    </tbody>
+  </table>
+                                    </td>
+                                      </tr>
+                                    </table>
+                                    <!--[if mso]>
+                                  </td>
+                                </tr>
+                              </table>
+                            </center>
+                            <![endif]-->
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </center>
+    </body>
+  </html>
+{{end}}
+

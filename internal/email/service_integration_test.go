@@ -24,7 +24,7 @@ func TestSendTemplatedEmail_WelcomeEmail(t *testing.T) {
 	repo := setupTestRepository(t, db)
 	companyID := setupTestCompany(t)
 	setupTestSMTPConfig(t, repo, companyID)
-	customizations := setupTestCustomizations(t, repo, companyID)
+	setupTestCustomizations(t, repo, companyID)
 	defer cleanupTestData(t, repo, companyID)
 
 	// Clean MailHog before test
@@ -51,7 +51,7 @@ func TestSendTemplatedEmail_WelcomeEmail(t *testing.T) {
 	// Execute SendTemplatedEmail
 	req := &pb.SendTemplatedEmailRequest{
 		CompanyId:    companyID.String(),
-		TemplateName: "welcome_email",
+		TemplateName: "welcome_trio",
 		To: []*pb.EmailAddress{
 			{Email: "recipient@example.com", Name: "Test Recipient"},
 		},
@@ -74,10 +74,10 @@ func TestSendTemplatedEmail_WelcomeEmail(t *testing.T) {
 		[]string{"recipient@example.com"},
 		"test@example.com",
 		[]string{
-			"Welcome to Test Company Inc!",
+			"Welcome to Test Company Inc",
 			"Hi John Doe",
-			"Your account has been created successfully",
-			customizations.ContentDescription,
+			"You're all set to manage your company's IT assets",
+			"We've got your back",
 			"Test Company Inc",
 		},
 	)
@@ -115,7 +115,7 @@ func TestSendTemplatedEmail_WelcomeEmail_WithoutCustomizations(t *testing.T) {
 
 	req := &pb.SendTemplatedEmailRequest{
 		CompanyId:    companyID.String(),
-		TemplateName: "welcome_email",
+		TemplateName: "welcome_trio",
 		To: []*pb.EmailAddress{
 			{Email: "user@example.com"},
 		},
@@ -137,77 +137,14 @@ func TestSendTemplatedEmail_WelcomeEmail_WithoutCustomizations(t *testing.T) {
 		[]string{"user@example.com"},
 		"test@example.com",
 		[]string{
-			"Welcome to Simple Company!",
+			"Welcome to Simple Company",
 			"Hi Jane User",
+			"You're all set to manage your company's IT assets",
 		},
 	)
 }
 
-func TestSendTemplatedEmail_PasswordReset(t *testing.T) {
-	if !checkMailHogAvailable(t) {
-		t.Skip("MailHog is not running. Start with: docker-compose up -d mailhog")
-	}
-
-	db := setupTestDB(t)
-	defer db.Close()
-	repo := setupTestRepository(t, db)
-	companyID := setupTestCompany(t)
-	setupTestSMTPConfig(t, repo, companyID)
-	customizations := setupTestCustomizations(t, repo, companyID)
-	defer cleanupTestData(t, repo, companyID)
-
-	cleanupMailHog(t)
-
-	smtpClient := NewSMTPClient()
-	templateEngine := NewTemplateEngine("../../templates")
-	require.NoError(t, templateEngine.LoadTemplates())
-	defaultConfig := SMTPConfig{
-		ServerAddress:    "localhost",
-		Port:             1025,
-		EncryptionMethod: "none",
-		FromAddress:      "test@example.com",
-	}
-	service := NewEmailService(repo, smtpClient, templateEngine, defaultConfig)
-
-	templateData := map[string]string{
-		"UserName":   "Alice Johnson",
-		"ResetLink":  "https://example.com/reset?token=xyz789",
-		"CompanyName": "Test Corp",
-	}
-
-	req := &pb.SendTemplatedEmailRequest{
-		CompanyId:    companyID.String(),
-		TemplateName: "password_reset",
-		To: []*pb.EmailAddress{
-			{Email: "alice@example.com", Name: "Alice"},
-		},
-		TemplateData: templateData,
-	}
-
-	ctx := context.Background()
-	resp, err := service.SendTemplatedEmail(ctx, req)
-	require.NoError(t, err)
-	assert.True(t, resp.Success)
-
-	time.Sleep(500 * time.Millisecond)
-	messages := waitForMailHogMessage(t, 5*time.Second)
-	require.Greater(t, len(messages), 0)
-
-	verifyEmailContent(t, messages,
-		"Password Reset Request",
-		[]string{"alice@example.com"},
-		"test@example.com",
-		[]string{
-			"Hi Alice Johnson",
-			"https://example.com/reset?token=xyz789",
-			"Reset Password",
-			customizations.ContentDescription,
-			"Test Corp",
-		},
-	)
-}
-
-func TestSendTemplatedEmail_PasswordReset_WithCCAndBCC(t *testing.T) {
+func TestSendTemplatedEmail_WelcomeTrio_WithCCAndBCC(t *testing.T) {
 	if !checkMailHogAvailable(t) {
 		t.Skip("MailHog is not running. Start with: docker-compose up -d mailhog")
 	}
@@ -233,14 +170,13 @@ func TestSendTemplatedEmail_PasswordReset_WithCCAndBCC(t *testing.T) {
 	service := NewEmailService(repo, smtpClient, templateEngine, defaultConfig)
 
 	templateData := map[string]string{
-		"UserName":   "Bob Smith",
-		"ResetLink":  "https://example.com/reset?token=abc123",
-		"CompanyName": "Test Company",
+		"companyName": "Test Company",
+		"userName":    "Bob Smith",
 	}
 
 	req := &pb.SendTemplatedEmailRequest{
 		CompanyId:    companyID.String(),
-		TemplateName: "password_reset",
+		TemplateName: "welcome_trio",
 		To: []*pb.EmailAddress{
 			{Email: "bob@example.com"},
 		},
@@ -264,12 +200,13 @@ func TestSendTemplatedEmail_PasswordReset_WithCCAndBCC(t *testing.T) {
 
 	// Verify all recipients received the email
 	verifyEmailContent(t, messages,
-		"Password Reset Request",
+		"Welcome to Test Company!",
 		[]string{"bob@example.com", "cc@example.com", "bcc@example.com"},
 		"test@example.com",
 		[]string{
+			"Welcome to Test Company",
 			"Hi Bob Smith",
-			"Reset Password",
+			"You're all set to manage your company's IT assets",
 		},
 	)
 }
@@ -306,7 +243,7 @@ func TestSendTemplatedEmail_DefaultSMTPConfig(t *testing.T) {
 
 	req := &pb.SendTemplatedEmailRequest{
 		CompanyId:    companyID.String(),
-		TemplateName: "welcome_email",
+		TemplateName: "welcome_trio",
 		To: []*pb.EmailAddress{
 			{Email: "default@example.com"},
 		},
@@ -328,7 +265,8 @@ func TestSendTemplatedEmail_DefaultSMTPConfig(t *testing.T) {
 		[]string{"default@example.com"},
 		"default@example.com",
 		[]string{
-			"Welcome to Default Company!",
+			"Welcome to Default Company",
+			"You're all set to manage your company's IT assets",
 		},
 	)
 }

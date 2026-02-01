@@ -1,0 +1,35 @@
+Subject: Welcome to {{.companyName}}!
+
+{{template "header" .}}
+
+<table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;" data-muid="be1c6711-32c6-440e-a935-9919b28b87a8" data-mc-module-version="2019-10-22">
+    <tbody>
+      <tr>
+        <td style="padding:0px 0px 48px 0px; line-height:22px; text-align:inherit;" height="100%" valign="top" bgcolor="" role="module-content"><div><div style="font-family: inherit; text-align: left"><span style="color: #4e4e54">Welcome to {{.companyName}}! {{if .userName}}Hi {{.userName}}, {{end}}You're all set to manage your company's IT assets through the {{.companyName}} admin panel.</span></div><div></div></div></td>
+      </tr>
+    </tbody>
+  </table><table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;" data-muid="bc8f0e14-ca2d-4ec1-bc05-0ddcc9c30524" data-mc-module-version="2019-10-22">
+    <tbody>
+      <tr>
+        <td style="padding:0px 0px 24px 0px; line-height:22px; text-align:inherit;" height="100%" valign="top" bgcolor="" role="module-content"><div><div style="font-family: inherit; text-align: left"><span style="color: #4e4e54">We've got your back. Manage everything securely and confidently from here on out.<br>
+{{if .otherLinks}}
+Need help? Just 
+{{range $key, $value := .otherLinks}}
+  {{if eq $key "Contact Us"}}<a clicktracking="off" href="{{$value}}" target="_blank"><span style="color: #2675e4"><strong>contact us</strong></span></a>{{end}}
+{{end}}
+{{else}}
+Need help? Just <a clicktracking="off" href="https://trio.so/contact-us" target="_blank"><span style="color: #2675e4"><strong>contact us</strong></span></a>
+{{end}}
+</div><div></div></div></td>
+      </tr>
+    </tbody>
+  </table><table class="module" role="module" data-type="text" border="0" cellpadding="0" cellspacing="0" width="100%" style="table-layout: fixed;" data-muid="fb51bb1e-4d8d-4493-84c4-ad1853f31e59" data-mc-module-version="2019-10-22">
+    <tbody>
+      <tr>
+        <td style="padding:0px 0px 32px 0px; line-height:22px; text-align:inherit;" height="100%" valign="top" bgcolor="" role="module-content"><div><div style="font-family: inherit; text-align: left"><span style="color: #4e4e54">If you didn't sign up for {{.companyName}}, no worries ignore this email.</span></div><div></div></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+{{template "footer" .}}
+

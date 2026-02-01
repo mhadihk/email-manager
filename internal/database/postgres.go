@@ -78,7 +78,7 @@ func (r *postgresRepository) DeleteSMTPConfig(companyID uuid.UUID) error {
 
 func (r *postgresRepository) GetTemplateCustomizations(companyID uuid.UUID) (*models.TemplateCustomizations, error) {
 	var customizations models.TemplateCustomizations
-	query := `SELECT id, company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, created_at, updated_at 
+	query := `SELECT id, company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, logo_base64, created_at, updated_at 
 	          FROM template_customizations WHERE company_id = $1`
 
 	var otherLinksJSON []byte
@@ -89,6 +89,7 @@ func (r *postgresRepository) GetTemplateCustomizations(companyID uuid.UUID) (*mo
 		&customizations.LinkedInPageURL,
 		&customizations.LinkedInEnabled,
 		&otherLinksJSON,
+		&customizations.LogoBase64,
 		&customizations.CreatedAt,
 		&customizations.UpdatedAt,
 	)
@@ -117,15 +118,15 @@ func (r *postgresRepository) CreateTemplateCustomizations(companyID uuid.UUID, c
 		return err
 	}
 
-	query := `INSERT INTO template_customizations (company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, created_at, updated_at)
-	          VALUES ($1, $2, $3, $4, $5, $6, $7)`
+	query := `INSERT INTO template_customizations (company_id, content_description, linkedin_page_url, linkedin_enabled, other_links, logo_base64, created_at, updated_at)
+	          VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`
 
 	customizations.CompanyID = companyID
 	customizations.CreatedAt = time.Now()
 	customizations.UpdatedAt = time.Now()
 
 	_, err = r.logger.Exec(query, companyID, customizations.ContentDescription, customizations.LinkedInPageURL,
-		customizations.LinkedInEnabled, otherLinksJSON, customizations.CreatedAt, customizations.UpdatedAt)
+		customizations.LinkedInEnabled, otherLinksJSON, customizations.LogoBase64, customizations.CreatedAt, customizations.UpdatedAt)
 	return err
 }
 
@@ -136,14 +137,14 @@ func (r *postgresRepository) UpdateTemplateCustomizations(companyID uuid.UUID, c
 	}
 
 	query := `UPDATE template_customizations 
-	          SET content_description = $1, linkedin_page_url = $2, linkedin_enabled = $3, other_links = $4, updated_at = $5
-	          WHERE company_id = $6`
+	          SET content_description = $1, linkedin_page_url = $2, linkedin_enabled = $3, other_links = $4, logo_base64 = $5, updated_at = $6
+	          WHERE company_id = $7`
 
 	customizations.CompanyID = companyID
 	customizations.UpdatedAt = time.Now()
 
 	_, err = r.logger.Exec(query, customizations.ContentDescription, customizations.LinkedInPageURL,
-		customizations.LinkedInEnabled, otherLinksJSON, customizations.UpdatedAt, companyID)
+		customizations.LinkedInEnabled, otherLinksJSON, customizations.LogoBase64, customizations.UpdatedAt, companyID)
 	return err
 }
 

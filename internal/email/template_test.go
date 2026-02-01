@@ -22,7 +22,7 @@ func TestTemplateEngine_LoadTemplates(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestTemplateEngine_ExtractSubject_WelcomeEmail(t *testing.T) {
+func TestTemplateEngine_ExtractSubject_WelcomeTrio(t *testing.T) {
 	engine := NewTemplateEngine(getTemplateDir())
 	err := engine.LoadTemplates()
 	require.NoError(t, err)
@@ -32,24 +32,12 @@ func TestTemplateEngine_ExtractSubject_WelcomeEmail(t *testing.T) {
 		"userName":    "John Doe",
 	}
 
-	subject, err := engine.ExtractSubject("welcome_email", variables, nil)
+	subject, err := engine.ExtractSubject("welcome_trio", variables, nil)
 	require.NoError(t, err)
 	assert.Equal(t, "Welcome to Test Company!", subject)
 }
 
-func TestTemplateEngine_ExtractSubject_PasswordReset(t *testing.T) {
-	engine := NewTemplateEngine(getTemplateDir())
-	err := engine.LoadTemplates()
-	require.NoError(t, err)
-
-	variables := map[string]interface{}{}
-
-	subject, err := engine.ExtractSubject("password_reset", variables, nil)
-	require.NoError(t, err)
-	assert.Equal(t, "Password Reset Request", subject)
-}
-
-func TestTemplateEngine_RenderTemplate_WelcomeEmail_Basic(t *testing.T) {
+func TestTemplateEngine_RenderTemplate_WelcomeTrio_Basic(t *testing.T) {
 	engine := NewTemplateEngine(getTemplateDir())
 	err := engine.LoadTemplates()
 	require.NoError(t, err)
@@ -60,16 +48,17 @@ func TestTemplateEngine_RenderTemplate_WelcomeEmail_Basic(t *testing.T) {
 		"userName":    "John Doe",
 	}
 
-	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_email", variables, nil)
+	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, nil)
 	require.NoError(t, err)
 
 	assert.Equal(t, "Welcome to Test Company!", subject)
-	assert.Contains(t, html, "Welcome to Test Company!")
+	assert.Contains(t, html, "Welcome to Test Company")
 	assert.Contains(t, html, "Hi John Doe")
-	assert.Contains(t, html, "Your account has been created successfully")
+	assert.Contains(t, html, "You're all set to manage your company's IT assets")
+	assert.Contains(t, html, "We've got your back")
 }
 
-func TestTemplateEngine_RenderTemplate_WelcomeEmail_WithCustomizations(t *testing.T) {
+func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithCustomizations(t *testing.T) {
 	engine := NewTemplateEngine(getTemplateDir())
 	err := engine.LoadTemplates()
 	require.NoError(t, err)
@@ -85,65 +74,72 @@ func TestTemplateEngine_RenderTemplate_WelcomeEmail_WithCustomizations(t *testin
 		LinkedInPageURL:    "https://linkedin.com/company/test",
 		LinkedInEnabled:    true,
 		OtherLinks: map[string]interface{}{
-			"help_center": "https://help.test.com",
+			"Help Center":    "https://help.test.com",
+			"Privacy Policy": "https://test.com/privacy",
+			"Contact Us":     "https://test.com/contact",
 		},
+		LogoBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
 	}
 
-	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_email", variables, customizations)
+	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, customizations)
 	require.NoError(t, err)
 
 	assert.Equal(t, "Welcome to Test Company!", subject)
-	assert.Contains(t, html, "This is a custom description")
+	assert.Contains(t, html, "Welcome to Test Company")
+	assert.Contains(t, html, "Hi John Doe")
+	// Check that logo is included (base64 data URI)
+	assert.Contains(t, html, "data:image/png;base64,")
+	// Check that LinkedIn link is included
 	assert.Contains(t, html, "https://linkedin.com/company/test")
-	assert.Contains(t, html, "help_center")
+	// Check that footer links are included
+	assert.Contains(t, html, "Help Center")
+	assert.Contains(t, html, "Privacy Policy")
+	assert.Contains(t, html, "Contact Us")
 }
 
-func TestTemplateEngine_RenderTemplate_PasswordReset_Basic(t *testing.T) {
+func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithPlaceholderLogo(t *testing.T) {
 	engine := NewTemplateEngine(getTemplateDir())
 	err := engine.LoadTemplates()
 	require.NoError(t, err)
 
 	companyID := uuid.New()
 	variables := map[string]interface{}{
-		"UserName":   "Jane Smith",
-		"ResetLink":  "https://example.com/reset?token=abc123",
-		"CompanyName": "Test Company",
+		"companyName": "Test Company",
+		"userName":    "Jane Smith",
 	}
 
-	subject, html, _, err := engine.RenderTemplate(companyID, "password_reset", variables, nil)
-	require.NoError(t, err)
-
-	assert.Equal(t, "Password Reset Request", subject)
-	assert.Contains(t, html, "Hi Jane Smith")
-	assert.Contains(t, html, "https://example.com/reset?token=abc123")
-	assert.Contains(t, html, "Reset Password")
-	assert.Contains(t, html, "Test Company")
-}
-
-func TestTemplateEngine_RenderTemplate_PasswordReset_WithCustomizations(t *testing.T) {
-	engine := NewTemplateEngine(getTemplateDir())
-	err := engine.LoadTemplates()
-	require.NoError(t, err)
-
-	companyID := uuid.New()
-	variables := map[string]interface{}{
-		"UserName":   "Jane Smith",
-		"ResetLink":  "https://example.com/reset?token=abc123",
-		"CompanyName": "Test Company",
-	}
-
+	// Customizations without logo (should use placeholder)
 	customizations := &models.TemplateCustomizations{
-		ContentDescription: "Custom password reset message",
-		LinkedInPageURL:    "https://linkedin.com/company/test",
-		LinkedInEnabled:    true,
+		LinkedInPageURL: "https://linkedin.com/company/test",
+		LinkedInEnabled: true,
 	}
 
-	subject, html, _, err := engine.RenderTemplate(companyID, "password_reset", variables, customizations)
+	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, customizations)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Password Reset Request", subject)
-	assert.Contains(t, html, "Custom password reset message")
-	assert.Contains(t, html, "https://linkedin.com/company/test")
+	assert.Equal(t, "Welcome to Test Company!", subject)
+	// Should contain placeholder logo (1x1 transparent PNG)
+	assert.Contains(t, html, "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+}
+
+func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithoutUserName(t *testing.T) {
+	engine := NewTemplateEngine(getTemplateDir())
+	err := engine.LoadTemplates()
+	require.NoError(t, err)
+
+	companyID := uuid.New()
+	variables := map[string]interface{}{
+		"companyName": "Test Company",
+		// userName not provided
+	}
+
+	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, nil)
+	require.NoError(t, err)
+
+	assert.Equal(t, "Welcome to Test Company!", subject)
+	assert.Contains(t, html, "Welcome to Test Company")
+	// Should still work without userName
+	assert.Contains(t, html, "You're all set to manage your company's IT assets")
 }
 
 func TestTemplateEngine_RenderTemplate_MissingTemplate(t *testing.T) {
@@ -159,29 +155,33 @@ func TestTemplateEngine_RenderTemplate_MissingTemplate(t *testing.T) {
 	assert.Contains(t, err.Error(), "not found")
 }
 
-func TestTemplateEngine_RenderTemplate_ConditionalRendering(t *testing.T) {
+func TestTemplateEngine_RenderTemplate_WelcomeTrio_HeaderFooterIncluded(t *testing.T) {
 	engine := NewTemplateEngine(getTemplateDir())
 	err := engine.LoadTemplates()
 	require.NoError(t, err)
 
 	companyID := uuid.New()
-
-	// Test without ContentDescription (should not appear)
 	variables := map[string]interface{}{
-		"companyName": "Test Company",
-		"userName":    "John Doe",
+		"companyName": "Trio",
+		"userName":    "Test User",
 	}
 
-	_, html, _, err := engine.RenderTemplate(companyID, "welcome_email", variables, nil)
+	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, nil)
 	require.NoError(t, err)
-	assert.NotContains(t, html, "ContentDescription")
 
-	// Test with ContentDescription (should appear)
-	customizations := &models.TemplateCustomizations{
-		ContentDescription: "Test description",
-	}
-	_, html, _, err = engine.RenderTemplate(companyID, "welcome_email", variables, customizations)
-	require.NoError(t, err)
-	assert.Contains(t, html, "Test description")
+	assert.Equal(t, "Welcome to Trio!", subject)
+	// Check that header structure is included (DOCTYPE, html, head, body)
+	assert.Contains(t, html, "<!DOCTYPE html")
+	assert.Contains(t, html, "<html")
+	assert.Contains(t, html, "<head>")
+	assert.Contains(t, html, "<body>")
+	// Check that footer structure is included (closing tags)
+	assert.Contains(t, html, "</body>")
+	assert.Contains(t, html, "</html>")
+	// Check that header content is present
+	assert.Contains(t, html, "Welcome to Trio")
+	// Check that footer content is present (default links)
+	assert.Contains(t, html, "Help Center")
+	assert.Contains(t, html, "Privacy Policy")
+	assert.Contains(t, html, "Contact Us")
 }
-

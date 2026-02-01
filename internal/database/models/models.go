@@ -25,6 +25,7 @@ type TemplateCustomizations struct {
 	LinkedInPageURL    string                 `db:"linkedin_page_url"`
 	LinkedInEnabled    bool                   `db:"linkedin_enabled"`
 	OtherLinks         map[string]interface{} `db:"other_links"`
+	LogoBase64         string                 `db:"logo_base64"`
 	CreatedAt          time.Time              `db:"created_at"`
 	UpdatedAt          time.Time              `db:"updated_at"`
 }

@@ -46,7 +46,9 @@ func (te *templateEngine) LoadTemplates() error {
 		te.templatesDir = "templates"
 	}
 
-	return filepath.WalkDir(te.templatesDir, func(path string, d fs.DirEntry, err error) error {
+	// Collect all template files first
+	var templateFiles []string
+	err := filepath.WalkDir(te.templatesDir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -59,50 +61,91 @@ func (te *templateEngine) LoadTemplates() error {
 			return nil
 		}
 
-		templateName := filepath.Base(path[:len(path)-5]) // Remove .tmpl extension
+		templateFiles = append(templateFiles, path)
+		return nil
+	})
 
+	if err != nil {
+		return err
+	}
+
+	// Create a master template that will contain all templates
+	// This allows templates to reference each other via {{template}} directive
+	masterTmpl := template.New("master").Funcs(template.FuncMap{
+		"len": func(slice interface{}) int {
+			switch v := slice.(type) {
+			case []interface{}:
+				return len(v)
+			case []string:
+				return len(v)
+			default:
+				return 0
+			}
+		},
+		"index": func(slice interface{}, i int) interface{} {
+			switch v := slice.(type) {
+			case []interface{}:
+				if i >= 0 && i < len(v) {
+					return v[i]
+				}
+			case []string:
+				if i >= 0 && i < len(v) {
+					return v[i]
+				}
+			}
+			return nil
+		},
+	})
+
+	// Parse all template files into the master template
+	for _, path := range templateFiles {
 		content, err := os.ReadFile(path)
 		if err != nil {
 			return fmt.Errorf("failed to read template %s: %w", path, err)
 		}
 
+		templateName := filepath.Base(path[:len(path)-5]) // Remove .tmpl extension
+
 		// Store raw content for subject extraction
 		te.templateContent[templateName] = string(content)
 
-		// Parse template with Go template functions
-		tmpl, err := template.New(templateName).Funcs(template.FuncMap{
-			"len": func(slice interface{}) int {
-				switch v := slice.(type) {
-				case []interface{}:
-					return len(v)
-				case []string:
-					return len(v)
-				default:
-					return 0
+		// Remove subject line from content before parsing (for rendering)
+		lines := strings.Split(string(content), "\n")
+		bodyLines := []string{}
+		skipNext := false
+		for i, line := range lines {
+			if skipNext {
+				skipNext = false
+				continue
+			}
+			if strings.HasPrefix(strings.TrimSpace(line), "Subject:") {
+				// Skip subject line and next empty line if present
+				if i+1 < len(lines) && strings.TrimSpace(lines[i+1]) == "" {
+					skipNext = true
 				}
-			},
-			"index": func(slice interface{}, i int) interface{} {
-				switch v := slice.(type) {
-				case []interface{}:
-					if i >= 0 && i < len(v) {
-						return v[i]
-					}
-				case []string:
-					if i >= 0 && i < len(v) {
-						return v[i]
-					}
-				}
-				return nil
-			},
-		}).Parse(string(content))
+				continue
+			}
+			bodyLines = append(bodyLines, line)
+		}
+		bodyContent := strings.Join(bodyLines, "\n")
 
+		// Parse into master template (allows cross-references)
+		_, err = masterTmpl.New(templateName).Parse(bodyContent)
 		if err != nil {
 			return fmt.Errorf("failed to parse template %s: %w", path, err)
 		}
+	}
 
-		te.templates[templateName] = tmpl
-		return nil
-	})
+	// Store each template separately for individual rendering
+	for _, path := range templateFiles {
+		templateName := filepath.Base(path[:len(path)-5])
+		te.templates[templateName] = masterTmpl.Lookup(templateName)
+		if te.templates[templateName] == nil {
+			return fmt.Errorf("template %s not found after parsing", templateName)
+		}
+	}
+
+	return nil
 }
 
 // ExtractSubject extracts and renders the subject line from a template
@@ -138,6 +181,9 @@ func (te *templateEngine) ExtractSubject(templateName string, variables map[stri
 			data["OtherLinks"] = customizations.OtherLinks
 			data["otherLinks"] = customizations.OtherLinks
 		}
+		if customizations.LogoBase64 != "" {
+			data["logoBase64"] = customizations.LogoBase64
+		}
 	}
 
 	// Parse subject line (first line starting with "Subject:")
@@ -171,7 +217,7 @@ func (te *templateEngine) ExtractSubject(templateName string, variables map[stri
 // Returns: subject, html, text, error
 func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName string, variables map[string]interface{}, customizations *models.TemplateCustomizations) (string, string, string, error) {
 	te.mu.RLock()
-	content, contentExists := te.templateContent[templateName]
+	_, contentExists := te.templateContent[templateName]
 	te.mu.RUnlock()
 
 	if !contentExists {
@@ -201,6 +247,9 @@ func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName strin
 			data["OtherLinks"] = customizations.OtherLinks
 			data["otherLinks"] = customizations.OtherLinks
 		}
+		if customizations.LogoBase64 != "" {
+			data["logoBase64"] = customizations.LogoBase64
+		}
 	}
 
 	// Extract subject
@@ -209,55 +258,13 @@ func (te *templateEngine) RenderTemplate(companyID uuid.UUID, templateName strin
 		return "", "", "", fmt.Errorf("failed to extract subject: %w", err)
 	}
 
-	// Remove subject line from content before rendering body
-	lines := strings.Split(content, "\n")
-	bodyLines := []string{}
-	skipNext := false
-	for i, line := range lines {
-		if skipNext {
-			skipNext = false
-			continue
-		}
-		if strings.HasPrefix(strings.TrimSpace(line), "Subject:") {
-			// Skip subject line and next empty line if present
-			if i+1 < len(lines) && strings.TrimSpace(lines[i+1]) == "" {
-				skipNext = true
-			}
-			continue
-		}
-		bodyLines = append(bodyLines, line)
-	}
-	bodyContent := strings.Join(bodyLines, "\n")
+	// Get the template (which may reference header/footer)
+	te.mu.RLock()
+	bodyTmpl := te.templates[templateName]
+	te.mu.RUnlock()
 
-	// Parse body template
-	bodyTmpl, err := template.New(templateName).Funcs(template.FuncMap{
-		"len": func(slice interface{}) int {
-			switch v := slice.(type) {
-			case []interface{}:
-				return len(v)
-			case []string:
-				return len(v)
-			default:
-				return 0
-			}
-		},
-		"index": func(slice interface{}, i int) interface{} {
-			switch v := slice.(type) {
-			case []interface{}:
-				if i >= 0 && i < len(v) {
-					return v[i]
-				}
-			case []string:
-				if i >= 0 && i < len(v) {
-					return v[i]
-				}
-			}
-			return nil
-		},
-	}).Parse(bodyContent)
-
-	if err != nil {
-		return "", "", "", fmt.Errorf("failed to parse body template: %w", err)
+	if bodyTmpl == nil {
+		return "", "", "", fmt.Errorf("template %s not found", templateName)
 	}
 
 	// Render HTML version
