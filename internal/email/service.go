@@ -2,7 +2,9 @@ package email
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"strconv"
 
 	"email-manager/internal/database"
 	"email-manager/internal/database/models"
@@ -182,7 +184,30 @@ func (s *emailService) SendTemplatedEmail(ctx context.Context, req *pb.SendTempl
 	// Convert template_data map
 	templateData := make(map[string]interface{})
 	for k, v := range req.TemplateData {
-		templateData[k] = v
+		// Special handling for out_of_compliance_devices template
+		if req.TemplateName == "out_of_compliance_devices" {
+			if k == "count" {
+				// Parse count as integer
+				if count, err := strconv.Atoi(v); err == nil {
+					templateData[k] = count
+				} else {
+					templateData[k] = v // Fallback to string if parsing fails
+				}
+			} else if k == "devices" {
+				// Parse devices JSON string into array
+				var devices []map[string]interface{}
+				if err := json.Unmarshal([]byte(v), &devices); err == nil {
+					templateData[k] = devices
+				} else {
+					// If parsing fails, try empty array
+					templateData[k] = []map[string]interface{}{}
+				}
+			} else {
+				templateData[k] = v
+			}
+		} else {
+			templateData[k] = v
+		}
 	}
 	fmt.Printf("%v", templateData);
 

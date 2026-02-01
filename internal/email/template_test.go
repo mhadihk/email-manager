@@ -34,7 +34,7 @@ func TestTemplateEngine_ExtractSubject_WelcomeTrio(t *testing.T) {
 
 	subject, err := engine.ExtractSubject("welcome_trio", variables, nil)
 	require.NoError(t, err)
-	assert.Equal(t, "Welcome to Test Company!", subject)
+	assert.Equal(t, "Welcome to Trio!", subject)
 }
 
 func TestTemplateEngine_RenderTemplate_WelcomeTrio_Basic(t *testing.T) {
@@ -51,8 +51,8 @@ func TestTemplateEngine_RenderTemplate_WelcomeTrio_Basic(t *testing.T) {
 	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, nil)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Welcome to Test Company!", subject)
-	assert.Contains(t, html, "Welcome to Test Company")
+	assert.Equal(t, "Welcome to Trio!", subject)
+	assert.Contains(t, html, "Welcome to Trio")
 	assert.Contains(t, html, "Hi John Doe")
 	assert.Contains(t, html, "You're all set to manage your company's IT assets")
 	assert.Contains(t, html, "We've got your back")
@@ -84,8 +84,8 @@ func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithCustomizations(t *testing
 	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, customizations)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Welcome to Test Company!", subject)
-	assert.Contains(t, html, "Welcome to Test Company")
+	assert.Equal(t, "Welcome to Trio!", subject)
+	assert.Contains(t, html, "Welcome to Trio")
 	assert.Contains(t, html, "Hi John Doe")
 	// Check that logo is included (base64 data URI)
 	assert.Contains(t, html, "data:image/png;base64,")
@@ -117,9 +117,12 @@ func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithPlaceholderLogo(t *testin
 	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, customizations)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Welcome to Test Company!", subject)
-	// Should contain placeholder logo (1x1 transparent PNG)
-	assert.Contains(t, html, "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+	assert.Equal(t, "Welcome to Trio!", subject)
+	// Should contain placeholder logo (Trio logo SVG)
+	assert.Contains(t, html, "data:image/svg+xml;base64,")
+	assert.Contains(t, html, "PHN2ZyB3aWR0aD0iNjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA2NCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4K")
+	assert.Contains(t, html, "Welcome to Trio")
+	assert.Contains(t, html, "Hi Jane Smith")
 }
 
 func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithoutUserName(t *testing.T) {
@@ -136,8 +139,8 @@ func TestTemplateEngine_RenderTemplate_WelcomeTrio_WithoutUserName(t *testing.T)
 	subject, html, _, err := engine.RenderTemplate(companyID, "welcome_trio", variables, nil)
 	require.NoError(t, err)
 
-	assert.Equal(t, "Welcome to Test Company!", subject)
-	assert.Contains(t, html, "Welcome to Test Company")
+	assert.Equal(t, "Welcome to Trio!", subject)
+	assert.Contains(t, html, "Welcome to Trio")
 	// Should still work without userName
 	assert.Contains(t, html, "You're all set to manage your company's IT assets")
 }
@@ -180,8 +183,43 @@ func TestTemplateEngine_RenderTemplate_WelcomeTrio_HeaderFooterIncluded(t *testi
 	assert.Contains(t, html, "</html>")
 	// Check that header content is present
 	assert.Contains(t, html, "Welcome to Trio")
+	// Check that body content mentions Trio
+	assert.Contains(t, html, "Welcome to Trio!")
+	assert.Contains(t, html, "Trio admin panel")
+	assert.Contains(t, html, "sign up for Trio")
 	// Check that footer content is present (default links)
 	assert.Contains(t, html, "Help Center")
 	assert.Contains(t, html, "Privacy Policy")
 	assert.Contains(t, html, "Contact Us")
+}
+
+func TestTemplateEngine_RenderTemplate_EnrollmentInstructionWindows(t *testing.T) {
+	engine := NewTemplateEngine(getTemplateDir())
+	err := engine.LoadTemplates()
+	require.NoError(t, err)
+
+	companyID := uuid.New()
+	variables := map[string]interface{}{
+		"name":            "Test Company",
+		"companyImage":    "https://example.com/logo.png",
+		"link":            "https://example.com/download",
+		"organizationUrl": "https://trio.so/organization",
+		"enrollCode":      "ABC123XYZ",
+		"qrCode":          "https://example.com/qr.png",
+	}
+
+	subject, html, _, err := engine.RenderTemplate(companyID, "enrollment_instruction_windows", variables, nil)
+	require.NoError(t, err)
+
+	assert.Equal(t, "Enrollment Instruction Windows", subject)
+	assert.Contains(t, html, "Enrollment Instruction")
+	assert.Contains(t, html, "Test Company")
+	assert.Contains(t, html, "Follow these steps to quickly enroll your Windows devices")
+	assert.Contains(t, html, "Download the agent")
+	assert.Contains(t, html, "Install the Trio agent")
+	assert.Contains(t, html, "Choose device ownership")
+	assert.Contains(t, html, "Provide information")
+	assert.Contains(t, html, "You're all set")
+	assert.Contains(t, html, "ABC123XYZ")
+	assert.Contains(t, html, "https://trio.so/organization")
 }
