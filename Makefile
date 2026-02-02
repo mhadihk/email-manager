@@ -1,4 +1,4 @@
-.PHONY: help build build-debug run run-debug test test-debug test-coverage clean proto migrate-up migrate-down migrate-create docker-up docker-down docker-logs deps install debug-attach debug-launch
+.PHONY: help build build-debug run run-debug test test-debug test-coverage clean proto migrate-up migrate-down migrate-create docker-up docker-down docker-logs deps install debug-attach debug-launch test-integration test-integration-single
 
 # Variables
 BINARY_NAME=email-manager
@@ -106,6 +106,18 @@ test-integration: ## Run integration tests (requires MailHog and PostgreSQL runn
 	@echo "Running integration tests..."
 	@echo "Note: Ensure MailHog and PostgreSQL are running: docker-compose up -d postgres mailhog"
 	go test -v -tags=integration ./...
+
+test-integration-single: ## Run a single integration test (usage: make test-integration-single TEST=TestName)
+	@if [ -z "$(TEST)" ] || [ "$(TEST)" = "" ]; then \
+		echo "Error: TEST is required. Usage: make test-integration-single TEST=TestName"; \
+		echo ""; \
+		echo "Available integration tests:"; \
+		grep -h "^func Test" internal/email/*_integration_test.go 2>/dev/null | sed 's/func //; s/(.*//' | sort | sed 's/^/  /' || echo "  (No integration tests found)"; \
+		exit 1; \
+	fi
+	@echo "Running integration test: $(TEST)"
+	@echo "Note: Ensure MailHog and PostgreSQL are running: docker-compose up -d postgres mailhog"
+	go test -v -tags=integration -run "^$(TEST)$$" ./internal/email
 
 clean: ## Clean build artifacts
 	@echo "Cleaning..."

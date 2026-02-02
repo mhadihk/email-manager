@@ -7,11 +7,11 @@ import (
 	"os"
 	"testing"
 
-	"github.com/jmoiron/sqlx"
-	_ "github.com/lib/pq"
 	"email-manager/internal/database"
 	"email-manager/internal/database/models"
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
+	_ "github.com/lib/pq"
 )
 
 const (
@@ -69,7 +69,7 @@ func setupTestCustomizations(t *testing.T, repo database.Repository, companyID u
 	customizations := &models.TemplateCustomizations{
 		ContentDescription: "This is a test content description for email templates.",
 		LinkedInPageURL:    "https://www.linkedin.com/company/test-company",
-		LinkedInEnabled:     true,
+		LinkedInEnabled:    true,
 		OtherLinks: map[string]interface{}{
 			"help_center":    "https://help.test.com",
 			"privacy_policy": "https://test.com/privacy",
@@ -90,5 +90,3 @@ func cleanupTestData(t *testing.T, repo database.Repository, companyID uuid.UUID
 	_ = repo.DeleteSMTPConfig(companyID)
 	_ = repo.DeleteTemplateCustomizations(companyID)
 }
-
-

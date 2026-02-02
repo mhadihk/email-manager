@@ -19,8 +19,8 @@ const (
 
 // MailHogMessage represents a message from MailHog API
 type MailHogMessage struct {
-	ID      string `json:"ID"`
-	From    struct {
+	ID   string `json:"ID"`
+	From struct {
 		Mailbox string `json:"Mailbox"`
 		Domain  string `json:"Domain"`
 	} `json:"From"`
@@ -30,18 +30,18 @@ type MailHogMessage struct {
 	} `json:"To"`
 	Content struct {
 		Headers map[string][]string `json:"Headers"`
-		Body    string               `json:"Body"`
-		Size    int                  `json:"Size"`
+		Body    string              `json:"Body"`
+		Size    int                 `json:"Size"`
 	} `json:"Content"`
 	Created time.Time `json:"Created"`
 }
 
 // MailHogMessagesResponse represents the response from MailHog API
 type MailHogMessagesResponse struct {
-	Total int               `json:"total"`
-	Count int               `json:"count"`
-	Start int               `json:"start"`
-	Items []MailHogMessage  `json:"items"`
+	Total int              `json:"total"`
+	Count int              `json:"count"`
+	Start int              `json:"start"`
+	Items []MailHogMessage `json:"items"`
 }
 
 // checkMailHogAvailable checks if MailHog is running and accessible
@@ -164,5 +164,3 @@ func waitForMailHogMessage(t *testing.T, timeout time.Duration) []MailHogMessage
 	}
 	return []MailHogMessage{}
 }
-
-

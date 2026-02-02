@@ -209,7 +209,7 @@ func (s *emailService) SendTemplatedEmail(ctx context.Context, req *pb.SendTempl
 			templateData[k] = v
 		}
 	}
-	fmt.Printf("%v", templateData);
+	fmt.Printf("%v", templateData)
 
 	// Render template (returns subject, html, text)
 	subject, bodyHTML, bodyText, err := s.templateEngine.RenderTemplate(companyID, req.TemplateName, templateData, customizations)
